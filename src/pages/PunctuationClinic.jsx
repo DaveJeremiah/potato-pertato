@@ -219,7 +219,9 @@ export default function PunctuationClinic() {
   const filteredItems =
     paperFilter === 'All'
       ? PUNCTUATION_SURGERY_ITEMS
-      : PUNCTUATION_SURGERY_ITEMS.filter((item) => item.paper === paperFilter);
+      : PUNCTUATION_SURGERY_ITEMS.filter(
+          (item) => item.category === paperFilter || item.paper === paperFilter
+        );
 
   const currentItem = filteredItems[currentIndex] || filteredItems[0];
 
@@ -427,9 +429,12 @@ export default function PunctuationClinic() {
             }}
           >
             {[
-              { id: 'All', label: 'All' },
-              { id: 'Paper 1 (Non-Fiction)', label: '🌍 Paper 1' },
-              { id: 'Paper 2 (Fiction)', label: '🐉 Paper 2' }
+              { id: 'All', label: '🌟 All (46)' },
+              { id: 'Speech & Dialogue', label: '💬 Speech & Quotes (10)' },
+              { id: 'Apostrophes Lab', label: '🪄 Apostrophes (10)' },
+              { id: 'Commas & Adverbials', label: '🌿 Commas (8)' },
+              { id: 'Capitals & End Marks', label: '🛑 Boundaries (8)' },
+              { id: 'Exam Papers', label: '📝 Exam Papers (10)' }
             ].map((p) => {
               const active = paperFilter === p.id;
               return (
@@ -440,12 +445,13 @@ export default function PunctuationClinic() {
                     setCurrentIndex(0);
                   }}
                   style={{
-                    padding: '0.2rem 0.6rem',
+                    padding: '0.22rem 0.55rem',
                     borderRadius: '999px',
                     border: 'none',
                     fontWeight: 800,
-                    fontSize: '0.78rem',
+                    fontSize: '0.75rem',
                     cursor: 'pointer',
+                    whiteSpace: 'nowrap',
                     backgroundColor: active ? (isDark ? '#423108' : '#FCE3A1') : 'transparent',
                     color: active ? (isDark ? '#FBBF24' : '#1E1E24') : 'var(--text-secondary)'
                   }}
@@ -456,8 +462,8 @@ export default function PunctuationClinic() {
             })}
           </div>
 
-          {/* Stepper with Question Counter */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+          {/* Stepper with Question Counter & Difficulty Level */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', flexWrap: 'wrap' }}>
             <button
               disabled={currentIndex === 0}
               onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
@@ -470,14 +476,36 @@ export default function PunctuationClinic() {
 
             <span
               style={{
-                fontSize: '0.86rem',
+                fontSize: '0.84rem',
                 fontWeight: 900,
                 color: 'var(--text-primary)',
-                padding: '0.2rem 0.5rem'
+                padding: '0.2rem 0.45rem',
+                whiteSpace: 'nowrap'
               }}
             >
               {currentItem.label} ({currentIndex + 1}/{filteredItems.length})
             </span>
+
+            {currentItem.level && (
+              <span
+                style={{
+                  fontSize: '0.68rem',
+                  fontWeight: 900,
+                  padding: '0.12rem 0.5rem',
+                  borderRadius: '999px',
+                  border: '1.5px solid var(--border-ink)',
+                  backgroundColor:
+                    currentItem.level === 'Starter'
+                      ? 'var(--card-green)'
+                      : currentItem.level === 'Core'
+                      ? 'var(--card-yellow)'
+                      : 'var(--card-pink)',
+                  color: 'var(--text-primary)'
+                }}
+              >
+                {currentItem.level}
+              </span>
+            )}
 
             <button
               disabled={currentIndex === filteredItems.length - 1}
