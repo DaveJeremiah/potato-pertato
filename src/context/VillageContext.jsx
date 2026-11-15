@@ -127,8 +127,9 @@ export const ANCIENT_VILLAGE_CODE = [
 ];
 
 const LOCAL_STORAGE_KEY = 'pertato_smurf_village_data_v1';
+const QUESTS_STORAGE_KEY = 'pertato_smurf_village_quests_v1';
 
-// Synthesizes a quick retro 8-bit coin sound via Web Audio API
+// Web Audio sound synthesizer
 function playBerrySound(isOops = false) {
   try {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -161,6 +162,57 @@ function playBerrySound(isOops = false) {
   }
 }
 
+export function playSpinTick() {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    const ctx = new AudioContext();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+
+    osc.type = 'triangle';
+    const now = ctx.currentTime;
+    osc.frequency.setValueAtTime(700 + Math.random() * 200, now);
+
+    gain.gain.setValueAtTime(0.08, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.05);
+  } catch {
+    // Audio not available
+  }
+}
+
+export function playFanfare() {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    const ctx = new AudioContext();
+    const now = ctx.currentTime;
+
+    const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+    notes.forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.1);
+
+      gain.gain.setValueAtTime(0.12, now + idx * 0.1);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.1 + 0.35);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.1);
+      osc.stop(now + idx * 0.1 + 0.35);
+    });
+  } catch {
+    // Audio not available
+  }
+}
+
 const VillageContext = createContext(null);
 
 export function VillageProvider({ children }) {
@@ -176,10 +228,22 @@ export function VillageProvider({ children }) {
     return DEFAULT_SQUADS;
   });
 
+  const [completedQuests, setCompletedQuests] = useState(() => {
+    try {
+      const saved = localStorage.getItem(QUESTS_STORAGE_KEY);
+      if (saved) {
+        return JSON.parse(saved);
+      }
+    } catch {
+      // Ignore
+    }
+    return [];
+  });
+
   const [history, setHistory] = useState([]);
   const [activeCurseAlert, setActiveCurseAlert] = useState(null);
 
-  // Sync to localStorage
+  // Sync squads to localStorage
   useEffect(() => {
     try {
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(squads));
@@ -187,6 +251,15 @@ export function VillageProvider({ children }) {
       // Ignore write errors
     }
   }, [squads]);
+
+  // Sync completed quests to localStorage
+  useEffect(() => {
+    try {
+      localStorage.setItem(QUESTS_STORAGE_KEY, JSON.stringify(completedQuests));
+    } catch {
+      // Ignore write errors
+    }
+  }, [completedQuests]);
 
   // Total berries toward the 20-berry meter
   const totalBerries = squads.reduce((sum, s) => sum + (s.berries || 0), 0);
@@ -219,17 +292,32 @@ export function VillageProvider({ children }) {
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     };
 
-    setHistory((prev) => [entry, ...prev.slice(0, 19)]);
+    setHistory((prev) => [entry, ...prev.slice(0, 24)]);
 
     // Check if Gargamel curse was just broken
     if (totalBerries + amount >= targetBerries && totalBerries < targetBerries) {
+      playFanfare();
       setActiveCurseAlert('🎉 VICTORY! GARGAMEL’S CURSE IS BROKEN! Friday Movie & Story Picnic Unlocked!');
+    }
+  };
+
+  // Toggle quest completion
+  const toggleQuest = (questId, berryAmount = 2, questTitle = 'Language Quest') => {
+    const isCompleted = completedQuests.includes(questId);
+    if (isCompleted) {
+      setCompletedQuests((prev) => prev.filter((id) => id !== questId));
+    } else {
+      setCompletedQuests((prev) => [...prev, questId]);
+      // Distribute berry to highest squad or first squad, or all squads
+      const targetSquadId = squads[Math.floor(Math.random() * squads.length)].id;
+      awardBerries(targetSquadId, berryAmount, `Completed: ${questTitle}`);
     }
   };
 
   // Reset weekly berries
   const resetWeeklyBerries = () => {
     setSquads((prev) => prev.map((sq) => ({ ...sq, berries: 0 })));
+    setCompletedQuests([]);
     setHistory([]);
     setActiveCurseAlert(null);
   };
@@ -275,6 +363,7 @@ export function VillageProvider({ children }) {
   // Reset all squads and rosters to original defaults
   const resetToDefaultRoster = () => {
     setSquads(DEFAULT_SQUADS);
+    setCompletedQuests([]);
     setHistory([]);
   };
 
@@ -286,6 +375,8 @@ export function VillageProvider({ children }) {
         targetBerries,
         isCurseBroken,
         history,
+        completedQuests,
+        toggleQuest,
         activeCurseAlert,
         setActiveCurseAlert,
         awardBerries,
@@ -294,6 +385,8 @@ export function VillageProvider({ children }) {
         addMember,
         removeMember,
         resetToDefaultRoster,
+        playSpinTick,
+        playFanfare,
         captains: CLASS_CAPTAINS,
         ancientCode: ANCIENT_VILLAGE_CODE
       }}
@@ -310,4 +403,3 @@ export function useVillage() {
   }
   return context;
 }
-

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import { VillageProvider, useVillage } from './context/VillageContext';
@@ -17,7 +17,6 @@ import RiddleMatch from './pages/RiddleMatch';
 import VillageHub from './pages/VillageHub';
 import StoryDetective from './pages/StoryDetective';
 import NotebookBridgeModal from './components/NotebookBridgeModal';
-import VillageDrawer from './components/VillageDrawer';
 import {
   LayoutDashboard,
   BookOpen,
@@ -25,127 +24,66 @@ import {
   Wrench,
   Settings,
   Pencil,
-  ArrowLeft,
   Maximize2,
   Minimize2,
   ChevronDown,
   Sun,
-  Moon
+  Moon,
+  Menu,
+  X,
+  Sparkles,
+  Train,
+  Lightbulb,
+  Gamepad2,
+  Brain,
+  Magnet,
+  Key,
+  Target
 } from 'lucide-react';
 import './index.css';
 
-function MainNavbar({ onOpenNotebook, onOpenVillage }) {
+const LEARNING_STUDIOS = [
+  { path: '/exam-revision', label: 'Exam Revision Studio', icon: BookOpen, tag: 'Paper 1 & 2' },
+  { path: '/writing-lab', label: 'Story Block Architect', icon: Blocks, tag: '4 Paragraphs' },
+  { path: '/punctuation-clinic', label: 'Punctuation Surgery', icon: Wrench, tag: '10 Exam Questions' },
+  { path: '/train', label: 'Sentence Train', icon: Train, tag: 'Word Order' },
+  { path: '/riddle-match', label: 'Riddle Matcher', icon: Lightbulb, tag: 'Unit 3 & 4' },
+  { path: '/play', label: 'Category Matcher', icon: Target, tag: 'Alliteration/Kenning' },
+  { path: '/memory', label: 'Memory Match', icon: Brain, tag: 'Poetic Devices' },
+  { path: '/balloon', label: 'Balloon Pop', icon: Gamepad2, tag: 'Speed Challenge' },
+  { path: '/magnetic', label: 'Magnetic Poetry Board', icon: Magnet, tag: 'Free Drag' },
+  { path: '/escape', label: 'Riddle Escape Room', icon: Key, tag: 'Team Puzzle' }
+];
+
+function UnifiedNavbar({ onOpenNotebook }) {
   const location = useLocation();
   const { isDark, toggleTheme } = useTheme();
   const { totalBerries } = useVillage();
-  const isActive = (path) => location.pathname === path;
 
-  return (
-    <nav className="retro-navbar">
-      {/* Brand Identity */}
-      <Link to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '0.7rem' }}>
-        <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
-          <span style={{ width: '7px', height: '24px', backgroundColor: '#EF4444', borderRadius: '4px', border: '1.5px solid var(--border-ink)' }} />
-          <span style={{ width: '7px', height: '28px', backgroundColor: '#2329D6', borderRadius: '4px', border: '1.5px solid var(--border-ink)' }} />
-          <span style={{ width: '7px', height: '20px', backgroundColor: '#F59E0B', borderRadius: '4px', border: '1.5px solid var(--border-ink)' }} />
-        </div>
-        <div>
-          <span style={{ fontSize: '1.45rem', fontWeight: 900, color: 'var(--text-primary)', letterSpacing: '-0.02em' }}>
-            Potato Pertato
-          </span>
-          <span
-            style={{
-              marginLeft: '0.5rem',
-              backgroundColor: 'var(--card-purple)',
-              border: '1.5px solid var(--border-ink)',
-              padding: '0.12rem 0.5rem',
-              borderRadius: '999px',
-              fontSize: '0.7rem',
-              fontWeight: 800,
-              color: 'var(--text-primary)'
-            }}
-          >
-            GRADE 4 INSPIRER
-          </span>
-        </div>
-      </Link>
-
-      {/* Center Links */}
-      <div className="nav-links" style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
-        <Link to="/" className={`retro-nav-link ${isActive('/') ? 'active' : ''}`}>
-          <LayoutDashboard size={17} /> Dashboard
-        </Link>
-        <Link to="/village" className={`retro-nav-link ${isActive('/village') ? 'active' : ''}`}>
-          🫐 Smurf Village
-        </Link>
-        <Link to="/story-detective" className={`retro-nav-link ${isActive('/story-detective') ? 'active' : ''}`}>
-          🕵️ Story Detective
-        </Link>
-        <Link to="/exam-revision" className={`retro-nav-link ${isActive('/exam-revision') ? 'active' : ''}`}>
-          <BookOpen size={17} /> Exam Revision
-        </Link>
-        <Link to="/writing-lab" className={`retro-nav-link ${isActive('/writing-lab') ? 'active' : ''}`}>
-          <Blocks size={17} /> Writing Lab
-        </Link>
-        <Link to="/punctuation-clinic" className={`retro-nav-link ${isActive('/punctuation-clinic') ? 'active' : ''}`}>
-          <Wrench size={17} /> Punctuation Surgery
-        </Link>
-        <Link to="/editor" className={`retro-nav-link ${isActive('/editor') ? 'active' : ''}`}>
-          <Settings size={17} /> Editor
-        </Link>
-      </div>
-
-      {/* Right Action Bar: Village HUD + Theme Toggle + Notebook Timer */}
-      <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center' }}>
-        <button
-          onClick={onOpenVillage}
-          className="retro-btn-outline"
-          style={{
-            borderRadius: '999px',
-            padding: '0.45rem 0.85rem',
-            fontSize: '0.84rem',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.35rem'
-          }}
-          title="Open Smurf Village Defense HUD & Squad Points"
-        >
-          <span>🫐 Village HUD</span>
-          <span style={{ fontWeight: 900, color: 'var(--cobalt)' }}>({totalBerries}/20)</span>
-        </button>
-
-        <button
-          onClick={toggleTheme}
-          className="retro-theme-toggle"
-          title={`Switch to ${isDark ? 'Light' : 'Dark'} Mode`}
-        >
-          {isDark ? <Sun size={16} color="#FBBF24" /> : <Moon size={16} color="#6366F1" />}
-          <span>{isDark ? 'Light' : 'Dark'}</span>
-        </button>
-
-        <button
-          onClick={onOpenNotebook}
-          className="retro-btn-primary"
-          style={{
-            backgroundColor: '#2329D6',
-            borderRadius: '999px',
-            padding: '0.55rem 1.1rem',
-            fontSize: '0.88rem'
-          }}
-        >
-          <Pencil size={15} /> Notebook Timer
-        </button>
-      </div>
-    </nav>
-  );
-}
-
-function StudyTopBar({ onOpenNotebook, onOpenVillage }) {
-  const location = useLocation();
-  const { isDark, toggleTheme } = useTheme();
-  const { totalBerries } = useVillage();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [studiosOpen, setStudiosOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const dropdownRef = useRef(null);
+
+  const isActive = (path) => location.pathname === path;
+  const isStudioActive = LEARNING_STUDIOS.some((s) => s.path === location.pathname);
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    function handleClickOutside(event) {
+      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
+        setStudiosOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Close menus on route change
+  useEffect(() => {
+    setStudiosOpen(false);
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
 
   const toggleFullscreen = () => {
     if (!document.fullscreenElement) {
@@ -159,220 +97,265 @@ function StudyTopBar({ onOpenNotebook, onOpenVillage }) {
     }
   };
 
-  const getPageInfo = () => {
-    switch (location.pathname) {
-      case '/village':
-        return { label: 'Smurf Village HQ', color: 'var(--card-purple)' };
-      case '/story-detective':
-        return { label: 'Story Detective Arcade', color: 'var(--card-purple)' };
-      case '/exam-revision':
-        return { label: 'Exam Revision Studio', color: 'var(--card-orange)' };
-      case '/punctuation-clinic':
-        return { label: 'Punctuation Surgery', color: 'var(--card-yellow)' };
-      case '/writing-lab':
-        return { label: 'Story & Writing Lab', color: 'var(--card-green)' };
-      case '/riddle-match':
-        return { label: 'Riddle Matcher', color: 'var(--card-pink)' };
-      case '/play':
-        return { label: 'Category Matcher', color: 'var(--card-blue)' };
-      case '/train':
-        return { label: 'Sentence Train', color: 'var(--card-yellow)' };
-      case '/memory':
-        return { label: 'Memory Match', color: 'var(--card-purple)' };
-      case '/balloon':
-        return { label: 'Balloon Pop', color: 'var(--card-orange)' };
-      case '/magnetic':
-        return { label: 'Magnetic Poetry', color: 'var(--card-green)' };
-      case '/escape':
-        return { label: 'Riddle Escape Room', color: 'var(--card-blue)' };
-      case '/editor':
-        return { label: 'Content Editor', color: 'var(--surface)' };
-      default:
-        return { label: 'Smartboard Mode', color: 'var(--card-purple)' };
-    }
-  };
-
-  const page = getPageInfo();
-
   return (
-    <div className="study-top-strip">
-      {/* Left: Exit to Home */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-        <Link
-          to="/"
-          className="retro-btn-outline"
-          style={{
-            padding: '0.35rem 0.75rem',
-            borderRadius: '999px',
-            fontSize: '0.85rem',
-            textDecoration: 'none',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.35rem'
-          }}
-        >
-          <ArrowLeft size={15} /> Dashboard
-        </Link>
-
-        {/* Current Active Mode Badge */}
-        <div style={{ position: 'relative' }}>
-          <button
-            onClick={() => setMenuOpen(!menuOpen)}
+    <header className="retro-navbar">
+      {/* 1. Left: Brand Identity */}
+      <Link
+        to="/"
+        style={{
+          textDecoration: 'none',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '0.65rem',
+          flexShrink: 0
+        }}
+      >
+        <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
+          <span style={{ width: '6px', height: '22px', backgroundColor: '#EF4444', borderRadius: '4px', border: '1.5px solid var(--border-ink)' }} />
+          <span style={{ width: '6px', height: '26px', backgroundColor: '#2329D6', borderRadius: '4px', border: '1.5px solid var(--border-ink)' }} />
+          <span style={{ width: '6px', height: '18px', backgroundColor: '#F59E0B', borderRadius: '4px', border: '1.5px solid var(--border-ink)' }} />
+        </div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+          <span style={{ fontSize: '1.35rem', fontWeight: 900, color: 'var(--text-primary)', letterSpacing: '-0.02em', whiteSpace: 'nowrap' }}>
+            Potato Pertato
+          </span>
+          <span
             style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '0.35rem',
-              backgroundColor: page.color,
-              border: '2px solid var(--border-ink)',
+              backgroundColor: 'var(--card-purple)',
+              border: '1.5px solid var(--border-ink)',
+              padding: '0.1rem 0.5rem',
               borderRadius: '999px',
-              padding: '0.35rem 0.85rem',
+              fontSize: '0.68rem',
               fontWeight: 800,
-              fontSize: '0.86rem',
               color: 'var(--text-primary)',
-              cursor: 'pointer'
+              whiteSpace: 'nowrap'
             }}
           >
-            <span>{page.label}</span>
-            <ChevronDown size={14} />
+            GRADE 4
+          </span>
+        </div>
+      </Link>
+
+      {/* 2. Center: Clean Navigation Links (Desktop) */}
+      <nav className="retro-nav-links" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+        <Link to="/" className={`retro-nav-link ${isActive('/') ? 'active' : ''}`}>
+          <LayoutDashboard size={16} />
+          <span>Dashboard</span>
+        </Link>
+
+        {/* The One Smurf Village Hub */}
+        <Link
+          to="/village"
+          className={`retro-nav-link ${isActive('/village') ? 'active' : ''}`}
+          style={{
+            backgroundColor: isActive('/village') ? 'var(--card-purple)' : undefined
+          }}
+          title="Smurf Village Defense HQ, Squads & Quests"
+        >
+          <span>🫐 Smurf Village</span>
+          <span className="nav-berry-pill">
+            {totalBerries}/20
+          </span>
+        </Link>
+
+        {/* Story Detective (Unit 4) */}
+        <Link to="/story-detective" className={`retro-nav-link ${isActive('/story-detective') ? 'active' : ''}`}>
+          <span>🕵️ Story Detective</span>
+        </Link>
+
+        {/* Consolidated Learning Studios Dropdown */}
+        <div style={{ position: 'relative' }} ref={dropdownRef}>
+          <button
+            type="button"
+            onClick={() => setStudiosOpen(!studiosOpen)}
+            className={`retro-nav-dropdown-btn ${isStudioActive ? 'active' : ''}`}
+            aria-expanded={studiosOpen}
+          >
+            <BookOpen size={16} />
+            <span>Learning Studios</span>
+            <ChevronDown size={14} style={{ transform: studiosOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.15s ease' }} />
           </button>
 
-          {/* Quick-switch dropdown */}
-          {menuOpen && (
-            <div
-              style={{
-                position: 'absolute',
-                top: '115%',
-                left: 0,
-                backgroundColor: 'var(--surface)',
-                border: '2.5px solid var(--border-ink)',
-                borderRadius: '16px',
-                boxShadow: '5px 5px 0px var(--shadow-ink)',
-                padding: '0.5rem',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '0.35rem',
-                minWidth: '210px',
-                zIndex: 100
-              }}
-            >
-              {[
-                { path: '/village', label: '🫐 Smurf Village HQ' },
-                { path: '/story-detective', label: '🕵️ Story Detective Arcade' },
-                { path: '/exam-revision', label: '📖 Exam Revision Studio' },
-                { path: '/punctuation-clinic', label: '🔧 Punctuation Surgery' },
-                { path: '/writing-lab', label: '✍️ Writing Lab' },
-                { path: '/train', label: '🚂 Sentence Train' },
-                { path: '/riddle-match', label: '💡 Riddle Matcher' },
-                { path: '/editor', label: '⚙️ Content Editor' }
-              ].map((item) => (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  onClick={() => setMenuOpen(false)}
-                  style={{
-                    padding: '0.45rem 0.75rem',
-                    textDecoration: 'none',
-                    fontWeight: 700,
-                    fontSize: '0.88rem',
-                    color: 'var(--text-primary)',
-                    borderRadius: '8px',
-                    backgroundColor: location.pathname === item.path ? 'var(--card-yellow)' : 'transparent'
-                  }}
-                >
-                  {item.label}
-                </Link>
-              ))}
+          {studiosOpen && (
+            <div className="retro-nav-dropdown-menu">
+              {LEARNING_STUDIOS.map((item) => {
+                const Icon = item.icon;
+                const isItemActive = location.pathname === item.path;
+                return (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={() => setStudiosOpen(false)}
+                    className={`retro-nav-dropdown-item ${isItemActive ? 'active' : ''}`}
+                  >
+                    <Icon size={16} color="var(--cobalt)" />
+                    <div>
+                      <div style={{ fontWeight: 800, fontSize: '0.84rem' }}>{item.label}</div>
+                      <div style={{ fontSize: '0.68rem', fontWeight: 600, color: 'var(--text-secondary)' }}>
+                        {item.tag}
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
             </div>
           )}
         </div>
-      </div>
 
-      {/* Right Controls: Village HUD + Dark Mode Toggle + Notebook Timer + Fullscreen */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-        <button
-          onClick={onOpenVillage}
-          className="retro-btn-outline"
-          style={{
-            padding: '0.35rem 0.75rem',
-            borderRadius: '999px',
-            fontSize: '0.8rem',
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '0.3rem',
-            backgroundColor: 'var(--surface)'
-          }}
-          title="Open Smurf Village Defense HUD & Squad Points"
-        >
-          <span>🫐 HUD</span>
-          <span style={{ fontWeight: 900, color: 'var(--cobalt)' }}>({totalBerries}/20)</span>
-        </button>
+        {/* Content Editor */}
+        <Link to="/editor" className={`retro-nav-link ${isActive('/editor') ? 'active' : ''}`}>
+          <Settings size={16} />
+          <span>Editor</span>
+        </Link>
+      </nav>
 
+      {/* 3. Right: Classroom & Smartboard Controls */}
+      <div style={{ display: 'flex', gap: '0.45rem', alignItems: 'center', flexShrink: 0 }}>
+        {/* Notebook Timer */}
         <button
-          onClick={toggleTheme}
-          className="retro-theme-toggle"
-          title={`Switch to ${isDark ? 'Light' : 'Dark'} Mode`}
-          style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }}
-        >
-          {isDark ? <Sun size={15} color="#FBBF24" /> : <Moon size={15} color="#6366F1" />}
-          <span>{isDark ? 'Light' : 'Dark'}</span>
-        </button>
-
-        <button
+          type="button"
           onClick={onOpenNotebook}
           className="retro-btn-primary"
           style={{
-            padding: '0.35rem 0.85rem',
+            backgroundColor: '#2329D6',
             borderRadius: '999px',
+            padding: '0.42rem 0.95rem',
             fontSize: '0.82rem',
-            backgroundColor: '#2329D6'
+            whiteSpace: 'nowrap'
           }}
+          title="Open Smartboard-to-Notebook Practice Timer"
         >
-          <Pencil size={14} /> Pencils Up
+          <Pencil size={14} />
+          <span>Pencils Up</span>
         </button>
 
+        {/* Theme Toggle */}
         <button
+          type="button"
+          onClick={toggleTheme}
+          className="retro-theme-toggle"
+          title={`Switch to ${isDark ? 'Light' : 'Dark'} Mode`}
+        >
+          {isDark ? <Sun size={15} color="#FBBF24" /> : <Moon size={15} color="#6366F1" />}
+          <span style={{ fontSize: '0.8rem' }}>{isDark ? 'Light' : 'Dark'}</span>
+        </button>
+
+        {/* Smartboard Fullscreen */}
+        <button
+          type="button"
           onClick={toggleFullscreen}
           className="retro-btn-outline"
-          title="Toggle Fullscreen"
+          title="Toggle Fullscreen for Smartboard"
           style={{
-            padding: '0.35rem 0.65rem',
+            padding: '0.42rem 0.65rem',
             borderRadius: '999px',
             fontSize: '0.82rem'
           }}
         >
           {isFullscreen ? <Minimize2 size={15} /> : <Maximize2 size={15} />}
         </button>
+
+        {/* Mobile Menu Hamburger (Visible on small screens) */}
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          className="retro-btn-outline mobile-menu-btn"
+          style={{
+            padding: '0.42rem 0.65rem',
+            borderRadius: '999px',
+            display: 'none'
+          }}
+          title="Toggle Navigation Menu"
+        >
+          {mobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
+        </button>
       </div>
-    </div>
+
+      {/* Mobile Slide-Down Drawer */}
+      {mobileMenuOpen && (
+        <div
+          style={{
+            position: 'absolute',
+            top: 'calc(100% + 8px)',
+            left: 0,
+            right: 0,
+            backgroundColor: 'var(--surface)',
+            border: '2.5px solid var(--border-ink)',
+            borderRadius: '20px',
+            boxShadow: '6px 6px 0px var(--shadow-ink)',
+            padding: '1rem',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '0.5rem',
+            zIndex: 300
+          }}
+        >
+          <Link to="/" onClick={() => setMobileMenuOpen(false)} className={`retro-nav-link ${isActive('/') ? 'active' : ''}`}>
+            <LayoutDashboard size={16} /> Dashboard
+          </Link>
+          <Link to="/village" onClick={() => setMobileMenuOpen(false)} className={`retro-nav-link ${isActive('/village') ? 'active' : ''}`}>
+            🫐 Smurf Village ({totalBerries}/20)
+          </Link>
+          <Link to="/story-detective" onClick={() => setMobileMenuOpen(false)} className={`retro-nav-link ${isActive('/story-detective') ? 'active' : ''}`}>
+            🕵️ Story Detective Arcade
+          </Link>
+          <div style={{ borderTop: '1px dashed var(--border-ink)', margin: '0.3rem 0', paddingTop: '0.5rem' }}>
+            <span style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--text-secondary)' }}>
+              LEARNING STUDIOS
+            </span>
+          </div>
+          {LEARNING_STUDIOS.map((item) => (
+            <Link
+              key={item.path}
+              to={item.path}
+              onClick={() => setMobileMenuOpen(false)}
+              className={`retro-nav-link ${isActive(item.path) ? 'active' : ''}`}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <Link to="/editor" onClick={() => setMobileMenuOpen(false)} className={`retro-nav-link ${isActive('/editor') ? 'active' : ''}`}>
+            <Settings size={16} /> Content Editor
+          </Link>
+        </div>
+      )}
+    </header>
   );
 }
 
-function LayoutShell({ children, onOpenNotebook, onOpenVillage }) {
+function LayoutShell({ children, onOpenNotebook }) {
   const location = useLocation();
-  const isStudyMode = location.pathname !== '/';
+
+  // Pure full-viewport smartboard game canvases
+  const isFullViewportGame = [
+    '/exam-revision',
+    '/punctuation-clinic',
+    '/writing-lab',
+    '/play',
+    '/memory',
+    '/balloon',
+    '/magnetic',
+    '/train',
+    '/escape',
+    '/riddle-match'
+  ].includes(location.pathname);
 
   return (
-    <div className={`app-container ${isStudyMode ? 'study-mode-container' : ''}`}>
-      {!isStudyMode ? (
-        <MainNavbar onOpenNotebook={onOpenNotebook} onOpenVillage={onOpenVillage} />
-      ) : (
-        <StudyTopBar onOpenNotebook={onOpenNotebook} onOpenVillage={onOpenVillage} />
-      )}
-      <div className={isStudyMode ? 'study-viewport-content' : ''}>{children}</div>
+    <div className={`app-container ${isFullViewportGame ? 'study-mode-container' : ''}`}>
+      <UnifiedNavbar onOpenNotebook={onOpenNotebook} />
+      <main className={isFullViewportGame ? 'study-viewport-content' : 'standard-page-content'}>
+        {children}
+      </main>
     </div>
   );
 }
 
 function AppContent() {
   const [globalNotebookOpen, setGlobalNotebookOpen] = useState(false);
-  const [villageDrawerOpen, setVillageDrawerOpen] = useState(false);
 
   return (
     <Router>
-      <LayoutShell
-        onOpenNotebook={() => setGlobalNotebookOpen(true)}
-        onOpenVillage={() => setVillageDrawerOpen(true)}
-      >
+      <LayoutShell onOpenNotebook={() => setGlobalNotebookOpen(true)}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/village" element={<VillageHub />} />
@@ -402,11 +385,6 @@ function AppContent() {
             'Checked spelling of key words on the board',
             'Full stop, question mark, or exclamation mark at the end'
           ]}
-        />
-
-        <VillageDrawer
-          isOpen={villageDrawerOpen}
-          onClose={() => setVillageDrawerOpen(false)}
         />
       </LayoutShell>
     </Router>
