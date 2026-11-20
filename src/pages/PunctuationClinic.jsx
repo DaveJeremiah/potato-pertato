@@ -220,8 +220,8 @@ export default function PunctuationClinic() {
     paperFilter === 'All'
       ? PUNCTUATION_SURGERY_ITEMS
       : PUNCTUATION_SURGERY_ITEMS.filter(
-          (item) => item.category === paperFilter || item.paper === paperFilter
-        );
+        (item) => item.category === paperFilter || item.paper === paperFilter
+      );
 
   const currentItem = filteredItems[currentIndex] || filteredItems[0];
 
@@ -498,8 +498,8 @@ export default function PunctuationClinic() {
                     currentItem.level === 'Starter'
                       ? 'var(--card-green)'
                       : currentItem.level === 'Core'
-                      ? 'var(--card-yellow)'
-                      : 'var(--card-pink)',
+                        ? 'var(--card-yellow)'
+                        : 'var(--card-pink)',
                   color: 'var(--text-primary)'
                 }}
               >
@@ -533,15 +533,15 @@ export default function PunctuationClinic() {
                   ? '#0C2314'
                   : '#C7E0CD'
                 : isDark
-                ? '#271C04'
-                : '#FCE3A1',
+                  ? '#271C04'
+                  : '#FCE3A1',
               color: isAllFixed
                 ? isDark
                   ? '#4ADE80'
                   : '#15803D'
                 : isDark
-                ? '#FBBF24'
-                : '#B45309',
+                  ? '#FBBF24'
+                  : '#B45309',
               border: '2px solid var(--border-ink)',
               padding: '0.22rem 0.65rem',
               borderRadius: '999px',
@@ -688,32 +688,32 @@ export default function PunctuationClinic() {
                       ? '#163B23'
                       : '#C7E0CD'
                     : isDraggedOver
-                    ? isDark
-                      ? '#271C04'
-                      : '#FCE3A1'
-                    : isFocused
-                    ? isDark
-                      ? '#1E293B'
-                      : '#F1DFFE'
-                    : isShaking
-                    ? isDark
-                      ? '#450A0A'
-                      : '#FEE2E2'
-                    : 'var(--surface-alt)',
+                      ? isDark
+                        ? '#271C04'
+                        : '#FCE3A1'
+                      : isFocused
+                        ? isDark
+                          ? '#1E293B'
+                          : '#F1DFFE'
+                        : isShaking
+                          ? isDark
+                            ? '#450A0A'
+                            : '#FEE2E2'
+                          : 'var(--surface-alt)',
                   border: isDraggedOver
                     ? '3px dashed var(--cobalt)'
                     : isFocused
-                    ? '2.5px solid var(--cobalt)'
-                    : isFixed
-                    ? '2.5px solid var(--accent-green)'
-                    : '2.5px solid var(--border-ink)',
+                      ? '2.5px solid var(--cobalt)'
+                      : isFixed
+                        ? '2.5px solid var(--accent-green)'
+                        : '2.5px solid var(--border-ink)',
                   boxShadow: isFixed
                     ? isDark
                       ? '3px 3px 0px #22C55E'
                       : '3px 3px 0px #15803D'
                     : isDraggedOver || isFocused
-                    ? '4px 4px 0px var(--cobalt)'
-                    : '4px 4px 0px var(--shadow-ink)',
+                      ? '4px 4px 0px var(--cobalt)'
+                      : '4px 4px 0px var(--shadow-ink)',
                   borderRadius: '16px',
                   padding: '0.85rem 1.4rem',
                   fontSize: '1.65rem',
@@ -728,10 +728,10 @@ export default function PunctuationClinic() {
                   transform: isShaking
                     ? 'translateX(-6px)'
                     : isDraggedOver
-                    ? 'scale(1.08) translateY(-4px)'
-                    : isFixed
-                    ? 'translateY(-2px)'
-                    : 'none',
+                      ? 'scale(1.08) translateY(-4px)'
+                      : isFixed
+                        ? 'translateY(-2px)'
+                        : 'none',
                   userSelect: 'none',
                   display: 'flex',
                   flexDirection: 'column',
@@ -814,10 +814,10 @@ export default function PunctuationClinic() {
                     ? '#0C2314'
                     : '#C7E0CD'
                   : lastFeedback.type === 'wrong'
-                  ? isDark
-                    ? '#450A0A'
-                    : '#FEE2E2'
-                  : 'var(--surface-alt)',
+                    ? isDark
+                      ? '#450A0A'
+                      : '#FEE2E2'
+                    : 'var(--surface-alt)',
               border: '2px solid var(--border-ink)',
               borderRadius: '12px',
               padding: '0.55rem 1rem',
