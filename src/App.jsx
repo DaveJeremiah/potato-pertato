@@ -16,6 +16,7 @@ import EscapeRoom from './pages/EscapeRoom';
 import RiddleMatch from './pages/RiddleMatch';
 import VillageHub from './pages/VillageHub';
 import StoryDetective from './pages/StoryDetective';
+import PlayTranslate from './pages/PlayTranslate';
 import NotebookBridgeModal from './components/NotebookBridgeModal';
 import {
   LayoutDashboard,
@@ -38,14 +39,16 @@ import {
   Brain,
   Magnet,
   Key,
-  Target
+  Target,
+  Languages
 } from 'lucide-react';
 import './index.css';
 
 const LEARNING_STUDIOS = [
+  { path: '/play-translate', label: 'Play Translate', icon: Languages, tag: 'Story Decoder' },
   { path: '/exam-revision', label: 'Exam Revision Studio', icon: BookOpen, tag: 'Paper 1 & 2' },
   { path: '/writing-lab', label: 'Story Block Architect', icon: Blocks, tag: '4 Paragraphs' },
-  { path: '/punctuation-clinic', label: 'Punctuation Surgery', icon: Wrench, tag: '10 Exam Questions' },
+  { path: '/punctuation-clinic', label: 'Punctuation Surgery', icon: Wrench, tag: '46 Surgery Drills' },
   { path: '/train', label: 'Sentence Train', icon: Train, tag: 'Word Order' },
   { path: '/riddle-match', label: 'Riddle Matcher', icon: Lightbulb, tag: 'Unit 3 & 4' },
   { path: '/play', label: 'Category Matcher', icon: Target, tag: 'Alliteration/Kenning' },
@@ -161,6 +164,11 @@ function UnifiedNavbar({ onOpenNotebook }) {
         {/* Story Detective (Unit 4) */}
         <Link to="/story-detective" className={`retro-nav-link ${isActive('/story-detective') ? 'active' : ''}`}>
           <span>🕵️ Story Detective</span>
+        </Link>
+
+        {/* Play Translate (Story Decoder) */}
+        <Link to="/play-translate" className={`retro-nav-link ${isActive('/play-translate') ? 'active' : ''}`}>
+          <span>🗣️ Play Translate</span>
         </Link>
 
         {/* Consolidated Learning Studios Dropdown */}
@@ -361,6 +369,7 @@ function AppContent() {
           <Route path="/village" element={<VillageHub />} />
           <Route path="/story-detective" element={<StoryDetective />} />
           <Route path="/book-explorer" element={<StoryDetective />} />
+          <Route path="/play-translate" element={<PlayTranslate />} />
           <Route path="/exam-revision" element={<ExamRevisionStudio />} />
           <Route path="/punctuation-clinic" element={<PunctuationClinic />} />
           <Route path="/writing-lab" element={<WritingLab />} />
