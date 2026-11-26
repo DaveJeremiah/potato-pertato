@@ -183,13 +183,14 @@ export default function VillageHub() {
     },
     {
       week: 'Week 2',
-      title: 'Unit 4: Doctor Dolittle & Dramatic Voices (LB pp. 108–116)',
-      desc: 'Explore character roles, adverbs of mood/manner, and contraction vs possessive apostrophes.',
+      title: 'Unit 4: Doctor Dolittle, Fables & Verb Agreement (LB pp. 117–127)',
+      desc: 'Master 1st vs 3rd person narrative viewpoint, subject–verb agreement & verb "to be" (pp. 121–122), and animal fable morals.',
       items: [
-        { id: 'w2_q1', text: 'Perform 3-character dramatic dialogue with expressive tone', points: 2 },
-        { id: 'w2_q2', text: 'Identify and upgrade dialogue tags with adverbs of mood (e.g. impatiently)', points: 2 },
-        { id: 'w2_q3', text: "Distinguish contraction apostrophes (don't) from possession (Harry's)", points: 2 },
-        { id: 'w2_q4', text: 'Draft a short dialogue scene about meeting a talking creature', points: 2 }
+        { id: 'w2_q1', text: 'Identify 1st-person ("I", "my") vs 3rd-person narration in Doctor Dolittle (LB pp. 120–121)', points: 2 },
+        { id: 'w2_q2', text: 'Apply subject–verb agreement rules: singular takes -s, plural takes no -s (LB p. 122)', points: 2 },
+        { id: 'w2_q3', text: 'Complete the irregular verb "to be" table in past, present & future tenses (LB p. 122)', points: 2 },
+        { id: 'w2_q4', text: 'Match traditional proverbs to animal fables like The Scorpion and the Frog (LB pp. 123–125)', points: 2 },
+        { id: 'w2_q5', text: 'Form antonyms with negative prefixes un-, dis-, im-, in- (LB p. 277)', points: 2 }
       ]
     },
     {

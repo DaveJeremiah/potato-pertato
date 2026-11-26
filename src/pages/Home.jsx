@@ -122,8 +122,8 @@ const ALL_MODULES = [
     badge: 'WRITING INSPIRER',
     metaLeft: '4 Paragraphs',
     metaRight: 'Block Builder',
-    title: 'Story & Collector’s Card Architect',
-    desc: 'Assemble 4-paragraph fantasy stories and Animal Collector’s Cards with tap-blocks, fix weak student sentences, and flip to Skeleton Mode so students write in their books!',
+    title: 'The Pet That Talked & Story Architect',
+    desc: 'Assemble 4-paragraph stories ("The Pet That Talked"), direct speech & animal cards with Smartboard tap-blocks, explore story rules, and flip to Skeleton Mode so students write in their copybooks!',
     route: '/writing-lab',
     btnText: 'Open Writing Architect',
     icon: Blocks

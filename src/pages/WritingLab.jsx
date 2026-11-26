@@ -15,7 +15,10 @@ import {
   Shuffle,
   ChevronRight,
   ChevronLeft,
-  X
+  X,
+  Lightbulb,
+  BookOpen,
+  Sparkles
 } from 'lucide-react';
 
 const DARK_PARA_COLORS = {
@@ -32,12 +35,16 @@ const LIGHT_CLINIC_THEMES = ['#F9BDD5', '#FCE3A1', '#92C5E3', '#F1DFFE'];
 
 export default function WritingLab() {
   const { isDark } = useTheme();
-  const [activeMode, setActiveMode] = useState('fantasyQuest'); // 'fantasyQuest' | 'animalCard' | 'upgrader'
+  const [activeMode, setActiveMode] = useState('talkingPet'); // 'talkingPet' | 'fantasyQuest' | 'animalCard' | 'upgrader'
   const [activeParaIdx, setActiveParaIdx] = useState(0);
   const [selectedBlocks, setSelectedBlocks] = useState({});
   const [skeletonMode, setSkeletonMode] = useState(false);
   const [upgraderStages, setUpgraderStages] = useState({ 'up-1': 0, 'up-2': 0, 'up-3': 0 });
   const [showAddCustom, setShowAddCustom] = useState(false);
+
+  // Class Story Toolkit State (Everything students need to know)
+  const [showToolkit, setShowToolkit] = useState(false);
+  const [toolkitTab, setToolkitTab] = useState('recipe'); // 'recipe' | 'speech' | 'grammar' | 'words'
 
   // Live Teacher Custom Student Sentence Clinic
   const [customWeak, setCustomWeak] = useState('');
@@ -47,7 +54,11 @@ export default function WritingLab() {
   const [notebookModal, setNotebookModal] = useState({ open: false, title: '', task: '', checklist: [] });
 
   const currentBlueprint =
-    activeMode === 'animalCard' ? WRITING_ARCHITECT_DATA.animalCard : WRITING_ARCHITECT_DATA.fantasyQuest;
+    activeMode === 'animalCard'
+      ? WRITING_ARCHITECT_DATA.animalCard
+      : activeMode === 'fantasyQuest'
+      ? WRITING_ARCHITECT_DATA.fantasyQuest
+      : WRITING_ARCHITECT_DATA.talkingPet;
 
   const currentPara = currentBlueprint.paragraphs[activeParaIdx] || currentBlueprint.paragraphs[0];
 
@@ -58,6 +69,24 @@ export default function WritingLab() {
       ...prev,
       [`${paraId}_${slotId}`]: optionText
     }));
+  };
+
+  const handleOpenNotebookBridge = () => {
+    const isPet = activeMode === 'talkingPet';
+    setNotebookModal({
+      open: true,
+      title: isPet ? '🐱 The Pet That Talked — Copybook Writing Mission' : `${currentBlueprint.title} — Copybook Mission`,
+      task: isPet
+        ? 'Write your 4-paragraph story in your English notebook! Use the class ideas modeled on the board, or choose your own pet. Aim for 3–4 sentences per paragraph with neat handwriting.'
+        : 'Write your 4-paragraph story into your English copybook using the sentences and starters built on the Smartboard!',
+      checklist: currentBlueprint.skillsChecklist || [
+        'Structure into 4 distinct paragraphs (indent each paragraph).',
+        'Use direct speech with speech marks ("...") and punctuation inside.',
+        'Use past tense verbs consistently (was, were, jumped, said).',
+        'Check subject–verb agreement (The cat was / My hands were).',
+        'Check capital letters, full stops, and finger spaces!'
+      ]
+    });
   };
 
   // Handle handwritten scribble input into active paragraph or sentence clinic
@@ -155,6 +184,7 @@ export default function WritingLab() {
             }}
           >
             {[
+              { id: 'talkingPet', label: '🐱 The Pet That Talked' },
               { id: 'fantasyQuest', label: '🐉 4-Para Story' },
               { id: 'animalCard', label: '🌍 Animal Card' },
               { id: 'upgrader', label: '🛠️ Sentence Upgrader' }
@@ -241,13 +271,30 @@ export default function WritingLab() {
         </div>
 
         {/* Right: Quick Tools */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', flexWrap: 'wrap' }}>
           <ScribblePad
             mode="text"
             buttonLabel="✍️ Scribble"
             placeholder="Handwrite a phrase or sentence for the story..."
             onApply={handleScribbleStoryInput}
           />
+
+          {/* What You Need to Know / Story Toolkit Toggle */}
+          <button
+            onClick={() => setShowToolkit(!showToolkit)}
+            className="retro-btn-outline"
+            style={{
+              padding: '0.25rem 0.65rem',
+              fontSize: '0.8rem',
+              backgroundColor: showToolkit ? (isDark ? '#3E1F47' : '#F1DFFE') : 'var(--surface)',
+              color: showToolkit ? (isDark ? '#F1DFFE' : '#6D28D9') : 'var(--text-primary)',
+              fontWeight: 800
+            }}
+            title="Everything students need to know while formulating the story"
+          >
+            <Lightbulb size={13} /> {showToolkit ? 'Hide Rules' : '💡 Story Rules'}
+          </button>
+
           {activeMode !== 'upgrader' ? (
             <>
               <button
@@ -258,6 +305,7 @@ export default function WritingLab() {
                   fontSize: '0.8rem',
                   backgroundColor: isDark ? '#2B1E05' : '#FCE3A1'
                 }}
+                title="Shuffle funny combinations for class modeling"
               >
                 <Shuffle size={13} /> Spark
               </button>
@@ -270,9 +318,24 @@ export default function WritingLab() {
                   fontSize: '0.8rem',
                   backgroundColor: skeletonMode ? (isDark ? '#0C2314' : '#C7E0CD') : 'var(--surface)'
                 }}
+                title="Switch between Full Story and fill-in-the-blank Sentence Stems"
               >
                 {skeletonMode ? <Eye size={13} /> : <EyeOff size={13} />}
                 {skeletonMode ? 'Full Story' : '🫣 Skeleton'}
+              </button>
+
+              <button
+                onClick={handleOpenNotebookBridge}
+                className="retro-btn-primary"
+                style={{
+                  padding: '0.25rem 0.75rem',
+                  fontSize: '0.8rem',
+                  backgroundColor: 'var(--emerald)',
+                  fontWeight: 900
+                }}
+                title="Start notebook timer and display student checklist"
+              >
+                <Pencil size={13} /> 📖 Write in Books
               </button>
             </>
           ) : (
@@ -286,6 +349,144 @@ export default function WritingLab() {
           )}
         </div>
       </div>
+
+      {/* =========================================================
+          COLLAPSIBLE STORY TOOLKIT: EVERYTHING STUDENTS NEED TO KNOW
+         ========================================================= */}
+      {showToolkit && (
+        <div
+          className="retro-window"
+          style={{
+            backgroundColor: isDark ? '#161928' : '#FFFDF9',
+            border: '2.5px solid var(--border-ink)',
+            borderRadius: '16px',
+            boxShadow: '4px 4px 0px var(--shadow-ink)',
+            padding: '0.75rem 1rem'
+          }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem', flexWrap: 'wrap', gap: '0.4rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <span className="retro-pill-dark" style={{ fontSize: '0.7rem', padding: '0.15rem 0.55rem' }}>
+                💡 CLASS STORY TOOLKIT
+              </span>
+              <span style={{ fontSize: '0.82rem', fontWeight: 800, color: 'var(--text-secondary)' }}>
+                Everything Grade 4 needs to know while formulating the story:
+              </span>
+            </div>
+
+            <div style={{ display: 'inline-flex', backgroundColor: 'var(--surface-alt)', padding: '2px', borderRadius: '999px', border: '1px solid var(--border-ink)' }}>
+              {[
+                { id: 'recipe', label: '🏔️ 4-Part Recipe' },
+                { id: 'speech', label: '💬 Speech Marks ("...")' },
+                { id: 'grammar', label: '⚡ Verb Agreement' },
+                { id: 'words', label: '🌟 Word Bank' }
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => setToolkitTab(tab.id)}
+                  style={{
+                    padding: '0.15rem 0.5rem',
+                    borderRadius: '999px',
+                    border: 'none',
+                    fontWeight: 800,
+                    fontSize: '0.72rem',
+                    cursor: 'pointer',
+                    backgroundColor: toolkitTab === tab.id ? (isDark ? '#423108' : '#FCE3A1') : 'transparent',
+                    color: toolkitTab === tab.id ? (isDark ? '#FBBF24' : '#1E1E24') : 'var(--text-secondary)'
+                  }}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Tab 1: 4-Part Mountain */}
+          {toolkitTab === 'recipe' && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))', gap: '0.5rem', fontSize: '0.78rem' }}>
+              <div style={{ backgroundColor: isDark ? '#261338' : '#F1DFFE', padding: '0.55rem', borderRadius: '10px', border: '1px solid var(--border-ink)' }}>
+                <strong style={{ color: '#6D28D9', display: 'block', marginBottom: '0.2rem' }}>P1: Morning at Home</strong>
+                Normal setting (kitchen/bedroom), fronted time/place opener, introduce your pet (name + what it was doing).
+              </div>
+              <div style={{ backgroundColor: isDark ? '#0E2138' : '#92C5E3', padding: '0.55rem', borderRadius: '10px', border: '1px solid var(--border-ink)' }}>
+                <strong style={{ color: '#1E40AF', display: 'block', marginBottom: '0.2rem' }}>P2: The Talking Shock</strong>
+                Sudden action + your pet speaks! Use direct speech with quotation marks (<code>"..."</code>) and an adverb.
+              </div>
+              <div style={{ backgroundColor: isDark ? '#2B1E05' : '#FCE3A1', padding: '0.55rem', borderRadius: '10px', border: '1px solid var(--border-ink)' }}>
+                <strong style={{ color: '#B45309', display: 'block', marginBottom: '0.2rem' }}>P3: The Pet's Secret Problem</strong>
+                Why did it talk? Lost squeaky toy, stolen ball, or stuck collar. You gasp and promise to help!
+              </div>
+              <div style={{ backgroundColor: isDark ? '#0E2616' : '#C7E0CD', padding: '0.55rem', borderRadius: '10px', border: '1px solid var(--border-ink)' }}>
+                <strong style={{ color: '#15803D', display: 'block', marginBottom: '0.2rem' }}>P4: Safe Rescue & Pact</strong>
+                How you solve it together + a happy ending and a sworn secret promise between you two!
+              </div>
+            </div>
+          )}
+
+          {/* Tab 2: Speech Marks Rules */}
+          {toolkitTab === 'speech' && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.5rem', fontSize: '0.8rem' }}>
+              <div style={{ backgroundColor: 'var(--surface-alt)', padding: '0.55rem', borderRadius: '10px', border: '1px solid var(--border-ink)' }}>
+                <strong>1. Hug Spoken Words</strong>
+                <p style={{ margin: '0.2rem 0', color: 'var(--text-secondary)' }}>Put <code>" "</code> ONLY around words coming out of the mouth:</p>
+                <code style={{ color: 'var(--cobalt)', fontWeight: 800 }}>"Good morning," whispered the cat.</code>
+              </div>
+              <div style={{ backgroundColor: 'var(--surface-alt)', padding: '0.55rem', borderRadius: '10px', border: '1px solid var(--border-ink)' }}>
+                <strong>2. Capital Letter Inside</strong>
+                <p style={{ margin: '0.2rem 0', color: 'var(--text-secondary)' }}>Always start the spoken sentence with a capital letter:</p>
+                <code style={{ color: 'var(--cobalt)', fontWeight: 800 }}>"<u>P</u>lease help me find my toy!"</code>
+              </div>
+              <div style={{ backgroundColor: 'var(--surface-alt)', padding: '0.55rem', borderRadius: '10px', border: '1px solid var(--border-ink)' }}>
+                <strong>3. Punctuation Inside</strong>
+                <p style={{ margin: '0.2rem 0', color: 'var(--text-secondary)' }}>Comma, ?, or ! must sit INSIDE before closing quotes:</p>
+                <code style={{ color: 'var(--cobalt)', fontWeight: 800 }}>"Can you hear me<u>?</u>" barked the dog.</code>
+              </div>
+            </div>
+          )}
+
+          {/* Tab 3: Verb Agreement & Tense */}
+          {toolkitTab === 'grammar' && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '0.5rem', fontSize: '0.8rem' }}>
+              <div style={{ backgroundColor: 'var(--surface-alt)', padding: '0.55rem', borderRadius: '10px', border: '1px solid var(--border-ink)' }}>
+                <strong style={{ color: 'var(--emerald)' }}>✓ Past Tense for Narration</strong>
+                <p style={{ margin: '0.2rem 0', color: 'var(--text-secondary)' }}>Everything that happened is in the past: <em>was, jumped, looked, gasped, whispered, solved</em>.</p>
+              </div>
+              <div style={{ backgroundColor: 'var(--surface-alt)', padding: '0.55rem', borderRadius: '10px', border: '1px solid var(--border-ink)' }}>
+                <strong style={{ color: 'var(--cobalt)' }}>✓ Singular: WAS / Talks (-s)</strong>
+                <p style={{ margin: '0.2rem 0', color: 'var(--text-secondary)' }}>One animal/person: <em>My cat <u>was</u> sleeping. Leo <u>talks</u> politely.</em></p>
+              </div>
+              <div style={{ backgroundColor: 'var(--surface-alt)', padding: '0.55rem', borderRadius: '10px', border: '1px solid var(--border-ink)' }}>
+                <strong style={{ color: 'var(--amber)' }}>✓ Plural: WERE / Talk (no -s)</strong>
+                <p style={{ margin: '0.2rem 0', color: 'var(--text-secondary)' }}>More than one / we / you: <em>We <u>were</u> shocked! The animals <u>talk</u> together.</em></p>
+              </div>
+            </div>
+          )}
+
+          {/* Tab 4: Star Word Bank */}
+          {toolkitTab === 'words' && (
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '0.5rem', fontSize: '0.8rem' }}>
+              <div style={{ backgroundColor: 'var(--surface-alt)', padding: '0.55rem', borderRadius: '10px', border: '1px solid var(--border-ink)' }}>
+                <strong>Fronted Openers:</strong>
+                <div style={{ color: 'var(--cobalt)', fontWeight: 700, marginTop: '0.2rem' }}>
+                  Early on Saturday morning, Suddenly, Without warning, In total shock, Crawling on the floor, Finally,
+                </div>
+              </div>
+              <div style={{ backgroundColor: 'var(--surface-alt)', padding: '0.55rem', borderRadius: '10px', border: '1px solid var(--border-ink)' }}>
+                <strong>Vivid Action Verbs:</strong>
+                <div style={{ color: 'var(--emerald)', fontWeight: 700, marginTop: '0.2rem' }}>
+                  purred, cleared his throat, pleaded, gasped, stammered, retrieved, promised, bounded
+                </div>
+              </div>
+              <div style={{ backgroundColor: 'var(--surface-alt)', padding: '0.55rem', borderRadius: '10px', border: '1px solid var(--border-ink)' }}>
+                <strong>Mood Adverbs:</strong>
+                <div style={{ color: 'var(--amber)', fontWeight: 700, marginTop: '0.2rem' }}>
+                  politely, gently, nervously, softly, bravely, joyfully, cautiously, frantically
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* =========================================================
           2. MAIN STAGE: STORY ARCHITECT OR UPGRADER CLINIC
@@ -667,6 +868,17 @@ export default function WritingLab() {
           </div>
         </div>
       )}
+
+      {/* =========================================================
+          4. NOTEBOOK BRIDGE MODAL (TRANSFER TO BOOKS TIMED MISSION)
+         ========================================================= */}
+      <NotebookBridgeModal
+        isOpen={notebookModal.open}
+        onClose={() => setNotebookModal((prev) => ({ ...prev, open: false }))}
+        promptTitle={notebookModal.title}
+        promptTask={notebookModal.task}
+        checklist={notebookModal.checklist}
+      />
     </div>
   );
 }

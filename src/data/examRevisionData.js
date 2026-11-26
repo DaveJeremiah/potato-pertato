@@ -587,6 +587,141 @@ export { PUNCTUATION_SURGERY_ITEMS } from './punctuationData';
 
 // Writing Block Architect Data (Story Builder + Non-Fiction Card Builder + Weak Sentence Upgrader)
 export const WRITING_ARCHITECT_DATA = {
+  talkingPet: {
+    title: '🐱 The Pet That Talked (Grade 4 Simple 4-Paragraph Story Architect)',
+    subtitle: 'Formulate the story together as a class on the Smartboard: choose setting, dialogue, problem & resolution, then switch to Skeleton Mode so students write in their books!',
+    promptSummary: 'One morning at home, your pet (or a friendly cat/dog) suddenly speaks to you in fluent English! It urgently needs your help with a secret problem.',
+    skillsChecklist: [
+      'Structure your story into 4 distinct paragraphs: Setting -> The Talking Shock -> The Pet\'s Problem -> Safe Rescue & Secret.',
+      'Use direct speech with inverted commas ("..."), a capital letter to start speech, and punctuation inside quotes.',
+      'Maintain consistent past tense verbs (was, were, jumped, gasped, whispered, promised).',
+      'Apply correct subject–verb agreement (My cat was... / My hands were... / The animals speak...).',
+      'Add descriptive adverbs of mood/manner (nervously, politely, bravely, joyfully).'
+    ],
+    paragraphs: [
+      {
+        id: 'pet-1',
+        number: 'Paragraph 1',
+        name: 'Morning at Home (Setting & Who)',
+        color: '#F1DFFE',
+        accent: '#6D28D9',
+        goal: 'Where are you on this quiet morning, what are you doing, and what is your pet doing beside you?',
+        slots: [
+          {
+            id: 's1',
+            label: '1. Time & Place (Fronted Adverbial)',
+            skeletonHint: '[Early on Saturday morning / One sunny afternoon / At seven o\'clock], I was [doing an activity] in the [place].',
+            options: [
+              'Early on Saturday morning, I was sitting peacefully in the sunny kitchen eating a bowl of crunchy cereal.',
+              'One quiet afternoon, I was doing my English homework at the wooden dining table.',
+              'At seven o\'clock on a chilly morning, I walked into the kitchen wrapped in my warm dressing gown.'
+            ]
+          },
+          {
+            id: 's2',
+            label: '2. Introduce Your Pet (Subject–Verb Agreement!)',
+            skeletonHint: 'My [pet name] was [doing an action] beside my [chair/rug].',
+            options: [
+              'My fluffy ginger cat, Leo, was purring gently on the warm kitchen rug.',
+              'My energetic brown puppy, Barnaby, was wagging his tail happily beside my chair.',
+              'My sleepy grey kitten, Polly, was stretching her tiny paws on the sunlit floor.'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'pet-2',
+        number: 'Paragraph 2',
+        name: 'The Big Surprise (Direct Speech!)',
+        color: '#92C5E3',
+        accent: '#1E40AF',
+        goal: 'Suddenly, your pet speaks! Remember speech marks ("...") and a capital letter inside!',
+        slots: [
+          {
+            id: 's1',
+            label: '1. The Sudden Action',
+            skeletonHint: 'Suddenly, [pet] looked right into my eyes and [action].',
+            options: [
+              'Suddenly, Leo jumped up onto the chair, cleared his throat politely, and looked right into my eyes.',
+              'Without warning, Barnaby tapped my knee with his paw and tilted his head with a serious look.',
+              'To my absolute shock, Polly sat up on her hind legs and opened her little mouth.'
+            ]
+          },
+          {
+            id: 's2',
+            label: '2. The Spoken Words (Direct Speech Rules!)',
+            skeletonHint: '"[Spoken words!]" [pet] whispered [adverb].',
+            options: [
+              '"Excuse me," whispered the cat politely, "could you please pass the butter and toast?"',
+              '"Good morning, best friend!" barked the puppy softly, "I have a big secret to tell you!"',
+              '"Please do not scream," meowed the kitten quietly, "I really need your help today!"'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'pet-3',
+        number: 'Paragraph 3',
+        name: 'The Pet\'s Secret Problem',
+        color: '#FCE3A1',
+        accent: '#B45309',
+        goal: 'Why did your pet speak? What funny or urgent problem does it need help solving?',
+        slots: [
+          {
+            id: 's1',
+            label: '1. Explaining the Problem',
+            skeletonHint: 'My jaw dropped as [pet] explained that [what was lost/trapped].',
+            options: [
+              'My jaw dropped in disbelief as Leo explained that his favourite squeaky mouse was trapped deep under the heavy sofa.',
+              'I rubbed my eyes in amazement as Barnaby pleaded that a mischievous squirrel had stolen his lucky red ball.',
+              'I froze like an ice statue while Polly confessed that her shiny silver bell had rolled behind the dusty cupboard.'
+            ]
+          },
+          {
+            id: 's2',
+            label: '2. Your Reaction & Promise (Subject–Verb Agreement!)',
+            skeletonHint: '"[Your spoken reply!]" I gasped [adverb].',
+            options: [
+              '"I must be dreaming!" I gasped loudly, but I promised to help him straight away.',
+              '"You can actually talk?" I stammered nervously, nodding quickly to lend a hand.',
+              '"Do not worry, little buddy," I promised gently, "we were always a great team!"'
+            ]
+          }
+        ]
+      },
+      {
+        id: 'pet-4',
+        number: 'Paragraph 4',
+        name: 'The Safe Rescue & Secret Promise',
+        color: '#C7E0CD',
+        accent: '#15803D',
+        goal: 'How did you solve the problem together, and what secret pact did you make at the end?',
+        slots: [
+          {
+            id: 's1',
+            label: '1. Working Together (Action Verbs)',
+            skeletonHint: 'Crawling on the floor, I [how you retrieved it] while [pet] [action].',
+            options: [
+              'Crawling on the floor, I used a long wooden ruler to slide the dusty toy out from under the sofa.',
+              'Creeping into the garden, I held out a crunchy treat to trade with the cheeky squirrel in the tree.',
+              'Reaching carefully behind the heavy cupboard, my fingers finally grabbed the shiny silver bell.'
+            ]
+          },
+          {
+            id: 's2',
+            label: '2. Happy Ending & The Secret Pact',
+            skeletonHint: 'Finally, [pet] [action of joy], and we promised [secret promise]!',
+            options: [
+              'Leo purred with delight, and we both promised that his secret talking power would stay between us forever!',
+              'Barnaby wagged his tail like a propeller, and from that day on, we whispered funny jokes every morning!',
+              'Polly rubbed happily against my ankle, and I smiled knowing that animals truly are humanity’s best friends!'
+            ]
+          }
+        ]
+      }
+    ]
+  },
+
   fantasyQuest: {
     title: '🐉 Fantasy Quest Story Architect (Paper 2 • 4 Paragraphs)',
     subtitle: 'Tap blocks to build each paragraph on the Smartboard, then switch to Skeleton Mode so students write their own adventure in their notebooks!',
